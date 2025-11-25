@@ -1,0 +1,216 @@
+# Task Manager Full-Stack Application Guidelines
+
+## Project Overview
+
+A full-stack Task Manager web application with CRUD operations for managing tasks.
+
+**Tech Stack:**
+
+- **Frontend:** React.js with TypeScript, Vite, TailwindCSS
+- **Backend:** Spring Boot (Java 17+), Maven/Gradle
+- **Database:** H2 (in-memory) or PostgreSQL
+- **Communication:** REST API with JSON
+
+## Project Structure
+
+```
+task-manager/
+├── frontend/                 # React application
+│   ├── src/
+│   │   ├── components/       # React components
+│   │   │   ├── ui/           # Reusable UI components
+│   │   │   └── features/     # Feature-specific components
+│   │   ├── hooks/            # Custom React hooks
+│   │   ├── services/         # API client services
+│   │   ├── types/            # TypeScript type definitions
+│   │   ├── utils/            # Utility functions
+│   │   └── App.tsx           # Main application component
+│   ├── package.json
+│   └── vite.config.ts
+├── backend/                  # Spring Boot application
+│   ├── src/main/java/
+│   │   └── com/taskmanager/
+│   │       ├── controller/   # REST controllers
+│   │       ├── service/      # Business logic
+│   │       ├── repository/   # Data access layer
+│   │       ├── model/        # Entity classes
+│   │       ├── dto/          # Data transfer objects
+│   │       ├── config/       # Configuration classes
+│   │       └── exception/    # Custom exceptions
+│   ├── src/main/resources/
+│   │   └── application.yml   # Application configuration
+│   └── pom.xml / build.gradle
+└── README.md
+```
+
+## Domain Model
+
+**Task Entity:**
+
+```
+Task {
+  id: Long (auto-generated)
+  title: String (required, max 100 chars)
+  description: String (optional, max 500 chars)
+  status: TaskStatus ["TODO", "IN_PROGRESS", "DONE"]
+  dueDate: LocalDate (optional)
+}
+```
+
+## API Endpoints
+
+| Method | Endpoint          | Description         |
+| ------ | ----------------- | ------------------- |
+| GET    | /api/tasks        | Retrieve all tasks  |
+| GET    | /api/tasks/{id}   | Retrieve task by ID |
+| POST   | /api/tasks        | Create new task     |
+| PUT    | /api/tasks/{id}   | Update task         |
+| DELETE | /api/tasks/{id}   | Delete task         |
+
+## Code Style
+
+### TypeScript (Frontend)
+
+- Use TypeScript exclusively with strict mode
+- Always type function parameters and return values
+- Prefer `unknown` over `any`, then narrow types
+- Define interfaces for API responses and domain models
+
+### Java (Backend)
+
+- Follow standard Java naming conventions
+- Use Bean Validation annotations (`@NotBlank`, `@Size`, `@NotNull`)
+- Lombok for boilerplate reduction (getters, setters, constructors)
+- Clear separation: Controller → Service → Repository
+
+### Naming Conventions
+
+| Case           | Usage                                             |
+| -------------- | ------------------------------------------------- |
+| **PascalCase** | Components, Classes, Types, Interfaces, Enums     |
+| **camelCase**  | Variables, functions, methods, props, JSON fields |
+| **kebab-case** | Files (frontend), directories, URL paths          |
+| **SCREAMING_SNAKE_CASE** | Constants, Enum values               |
+
+## Frontend Architecture
+
+### Component Structure
+
+**Simple components:** Single `.tsx` file
+
+**Complex components:**
+
+```
+ComponentName/
+├── ComponentName.tsx         # Presentation
+├── ComponentName.hooks.ts    # Data fetching, state
+├── ComponentName.types.ts    # TypeScript definitions
+└── index.ts                  # Public exports
+```
+
+### Best Practices
+
+- Functional components with hooks (no classes)
+- Separate UI (presentation) from logic (hooks)
+- Use React Query or custom hooks for API calls
+- Form validation with react-hook-form + zod
+- Error boundaries for graceful error handling
+- Loading states for async operations
+
+### State Management
+
+- Local state: `useState`, `useReducer`
+- Server state: React Query or custom hooks
+- Keep state close to where it's used
+
+## Backend Architecture
+
+### Layered Architecture
+
+1. **Controller:** HTTP handling, request/response mapping
+2. **Service:** Business logic, validation
+3. **Repository:** Data persistence (Spring Data JPA)
+
+### Best Practices
+
+- DTOs for API request/response (not entities directly)
+- Global exception handler with `@ControllerAdvice`
+- CORS configuration for frontend communication
+- Input validation at controller level
+- Meaningful HTTP status codes
+- Pagination for list endpoints (optional)
+
+### Exception Handling
+
+- `ResourceNotFoundException` for 404 cases
+- `ValidationException` for invalid input
+- Global handler returns consistent error response format
+
+## Validation
+
+### Frontend
+
+- Required field validation
+- Character limit validation (title: 100, description: 500)
+- Display inline error messages
+- Disable submit button during API calls
+
+### Backend
+
+- Bean Validation annotations on DTOs
+- Custom validators if needed
+- Return 400 Bad Request with field-level errors
+
+## Testing
+
+### Frontend
+
+- Unit tests: Vitest for components and hooks
+- Component tests: React Testing Library
+- Mock API calls in tests
+
+### Backend
+
+- Unit tests: JUnit 5 + Mockito
+- Integration tests: `@SpringBootTest` with H2
+- Test all CRUD operations
+- Test validation and error cases
+
+## Security & Configuration
+
+- CORS enabled for frontend origin
+- Environment variables for configuration
+- No hardcoded sensitive values
+- Input sanitization (XSS prevention)
+
+## Development Workflow
+
+### Running the Application
+
+```bash
+# Backend (from /backend)
+./mvnw spring-boot:run
+# or
+./gradlew bootRun
+
+# Frontend (from /frontend)
+npm run dev
+```
+
+### Default Ports
+
+- Frontend: `http://localhost:5173`
+- Backend: `http://localhost:8080`
+
+## AI-Assisted Development
+
+Document AI tool usage for:
+
+- Code generation
+- Debugging
+- API design
+- Refactoring
+- Architecture decisions
+- Test case creation
+
+Reflect critically on AI suggestions—verify correctness and adapt to project context.
